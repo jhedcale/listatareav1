@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Lista de Tareas</title>
+    <style>
+        /* Estilos básicos */
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        #contador {
+            text-align: center;
+            font-weight: bold;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        #formulario {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+        }
+        
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        button:hover {
+            background-color: #45a049;
+        }
+        
+        #lista-tareas {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .tarea {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .tarea.completada {
+            background: #e8e8e8;
+            border-left-color: #999;
+            text-decoration: line-through;
+            color: #666;
+        }
+        
+        .tarea button {
+            margin-left: 5px;
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        
+        .btn-completar { background-color: #2196F3; }
+        .btn-eliminar { background-color: #f44336; }
+    </style>
+</head>
+<body>
+
+    <h1> Mi Lista de Tareas</h1>
+    <p id="contador">Tienes 0 tareas pendientes</p>
+    
+    <div id="formulario">
+        <input type="text" id="input-tarea" placeholder="¿Qué necesitas hacer?">
+        <button onclick="agregarTarea()">Agregar</button>
+    </div>
+    
+    <div id="lista-tareas">
+        </div>
+
+    <script>
+        // --- Lógica de la Aplicación ---
+        let tareas = [];
+
+        function agregarTarea() {
+            const input = document.getElementById('input-tarea');
+            const texto = input.value.trim();
+            
+            if (texto !== "") {
+                const nuevaTarea = {
+                    texto: texto,
+                    completada: false
+                };
+                tareas.push(nuevaTarea);
+                input.value = "";
+                mostrarTareas();
+            }
+        }
+
+        function alternarTarea(indice) {
+            tareas[indice].completada = !tareas[indice].completada;
+            mostrarTareas();
+        }
+
+        function eliminarTarea(indice) {
+            tareas.splice(indice, 1);
+            mostrarTareas();
+        }
+
+        function mostrarTareas() {
+            const contenedor = document.getElementById('lista-tareas');
+            const elementoContador = document.getElementById('contador');
+            contenedor.innerHTML = '';
+
+            // 1. Filtrar y contar tareas pendientes
+            const pendientes = tareas.filter(t => t.completada === false).length;
+
+            // 2. Actualizar el texto del contador
+            elementoContador.innerText = `Tienes ${pendientes} tareas pendientes`;
+
+            // 3. Dibujar la lista
+            tareas.forEach((tarea, indice) => {
+                const div = document.createElement('div');
+                div.classList.add('tarea');
+                if (tarea.completada) div.classList.add('completada');
+
+                div.innerHTML = `
+                    <span>${tarea.texto}</span>
+                    <div>
+                        <button class="btn-completar" onclick="alternarTarea(${indice})">
+                            ${tarea.completada ? 'Deshacer' : 'Completar'}
+                        </button>
+                        <button class="btn-eliminar" onclick="eliminarTarea(${indice})">Eliminar</button>
+                    </div>
+                `;
+                contenedor.appendChild(div);
+            });
+        }
+
+        // Mostrar mensaje inicial
+        mostrarTareas();
+    </script>
+</body>
+</html>

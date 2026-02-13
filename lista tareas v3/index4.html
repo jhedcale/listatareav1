@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Lista de Tareas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        h1 { color: #333; text-align: center; margin-bottom: 5px; }
+        #contador { text-align: center; font-weight: bold; color: #666; margin-bottom: 20px; }
+        
+        #formulario {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .controles-superiores {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        
+        button {
+            padding: 8px 12px;
+            font-size: 14px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        button:hover { background-color: #45a049; }
+
+        .btn-limpiar { background-color: #ff9800; width: 100%; margin-top: 10px; }
+        .btn-limpiar:hover { background-color: #e68a00; }
+        
+        #lista-tareas {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .tarea {
+            padding: 15px;
+            margin: 10px 0;
+            background: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .tarea.completada {
+            background: #e8e8e8;
+            border-left-color: #999;
+            text-decoration: line-through;
+            color: #666;
+        }
+        
+        .acciones-tarea { display: flex; gap: 5px; }
+        .btn-completar { background-color: #2196F3; }
+        .btn-editar { background-color: #9c27b0; } /* Color púrpura para editar */
+        .btn-eliminar { background-color: #f44336; }
+    </style>
+</head>
+<body>
+
+    <h1>Mi Lista de Tareas</h1>
+    <p id="contador">Tienes 0 tareas pendientes</p>
+    
+    <div id="formulario">
+        <div class="controles-superiores">
+            <input type="text" id="input-tarea" placeholder="¿Qué necesitas hacer?">
+            <button onclick="agregarTarea()">Agregar</button>
+        </div>
+        <button class="btn-limpiar" onclick="limpiarCompletadas()">🧹 Limpiar Completadas</button>
+    </div>
+    
+    <div id="lista-tareas"></div>
+
+    <script>
+        let tareas = [];
+
+        function agregarTarea() {
+            const input = document.getElementById('input-tarea');
+            const texto = input.value.trim();
+            if (texto !== "") {
+                // Agregamos un ID único usando Date.now()
+                tareas.push({ id: Date.now(), texto: texto, completada: false });
+                input.value = "";
+                mostrarTareas();
+            }
+        }
+
+        // FUNCIÓN SOLICITADA: Editar tarea
+        function editarTarea(id) {
+            // Buscamos la tarea por su ID
+            const tarea = tareas.find(t => t.id === id);
+            
+            if (tarea) {
+                const nuevoTexto = prompt("Edita tu tarea:", tarea.texto);
+                
+                // Si el usuario no cancela y el texto no está vacío
+                if (nuevoTexto !== null && nuevoTexto.trim() !== "") {
+                    tarea.texto = nuevoTexto.trim();
+                    mostrarTareas();
+                }
+            }
+        }
+
+        function limpiarCompletadas() {
+            tareas = tareas.filter(t => t.completada === false);
+            mostrarTareas();
+        }
+
+        function alternarTarea(id) {
+            const tarea = tareas.find(t => t.id === id);
+            if (tarea) {
+                tarea.completada = !tarea.completada;
+                mostrarTareas();
+            }
+        }
+
+        function eliminarTarea(id) {
+            tareas = tareas.filter(t => t.id !== id);
+            mostrarTareas();
+        }
+
+        function mostrarTareas() {
+            const contenedor = document.getElementById('lista-tareas');
+            const elementoContador = document.getElementById('contador');
+            contenedor.innerHTML = '';
+
+            const pendientes = tareas.filter(t => !t.completada).length;
+            elementoContador.innerText = `Tienes ${pendientes} tareas pendientes`;
+
+            tareas.forEach((tarea) => {
+                const div = document.createElement('div');
+                div.classList.add('tarea');
+                if (tarea.completada) div.classList.add('completada');
+
+                div.innerHTML = `
+                    <span>${tarea.texto}</span>
+                    <div class="acciones-tarea">
+                        <button class="btn-completar" onclick="alternarTarea(${tarea.id})">
+                            ${tarea.completada ? 'completada' : 'ok'}
+                        </button>
+                        <button class="btn-editar" onclick="editarTarea(${tarea.id})">editar</button>
+                        <button class="btn-eliminar" onclick="eliminarTarea(${tarea.id})">borrar</button>
+                    </div>
+                `;
+                contenedor.appendChild(div);
+            });
+        }
+
+        mostrarTareas();
+    </script>
+</body>
+</html>
